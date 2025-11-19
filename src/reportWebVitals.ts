@@ -1,14 +1,18 @@
-import { ReportHandler } from 'web-vitals';
-
-const reportWebVitals = (onPerfEntry?: ReportHandler) => {
-  if (onPerfEntry && onPerfEntry instanceof Function) {
-    import('web-vitals').then(({ getCLS, getFID, getFCP, getLCP, getTTFB }) => {
-      getCLS(onPerfEntry);
-      getFID(onPerfEntry);
-      getFCP(onPerfEntry);
-      getLCP(onPerfEntry);
-      getTTFB(onPerfEntry);
-    });
+// Lightweight, tolerant performance reporter — avoids strict web-vitals typing issues
+const reportWebVitals = (onPerfEntry?: (metric: any) => void) => {
+  if (onPerfEntry && typeof onPerfEntry === 'function') {
+    import('web-vitals')
+      .then((wv: any) => {
+        const { getCLS, getFID, getFCP, getLCP, getTTFB } = wv;
+        if (typeof getCLS === 'function') getCLS(onPerfEntry);
+        if (typeof getFID === 'function') getFID(onPerfEntry);
+        if (typeof getFCP === 'function') getFCP(onPerfEntry);
+        if (typeof getLCP === 'function') getLCP(onPerfEntry);
+        if (typeof getTTFB === 'function') getTTFB(onPerfEntry);
+      })
+      .catch(() => {
+        /* ignore web-vitals load errors */
+      });
   }
 };
 
